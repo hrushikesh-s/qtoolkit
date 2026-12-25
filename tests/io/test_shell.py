@@ -245,6 +245,10 @@ class TestShellIO:
         assert "exec 2> /some/file" in header
         assert "NAME" in header
 
+        # brackets would give a syntax error without the quotes
+        header = shell_io.generate_header({"job_name": "relax_1/8_(fm)"})
+        assert "echo 'relax_1/8_(fm)'" in header
+
     def test_parse_job_output(self, shell_io):
         job = shell_io.parse_job_output(
             exit_code=0,

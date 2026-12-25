@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shlex
 from typing import TYPE_CHECKING, ClassVar
 
 from qtoolkit.core.data_objects import (
@@ -102,6 +103,25 @@ class ShellIO(BaseSchedulerIO):
         self.stderr_path = stderr_path
         self.ps_username_strict = ps_username_strict
         self.username_maxchars = username_maxchars
+
+    def sanitize_options(self, options: dict) -> dict:
+        """
+        Quote the job name, since it is printed by the script with echo.
+
+        Parameters
+        ----------
+        options
+            Dictionary of options to sanitize.
+
+        Returns
+        -------
+        dict
+            Sanitized options.
+        """
+        if "job_name" in options:
+            options = dict(options)
+            options["job_name"] = shlex.quote(options["job_name"])
+        return options
 
     def get_submit_cmd(self, script_file: str | Path | None = "submit.script") -> str:
         """
